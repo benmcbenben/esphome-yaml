@@ -21,10 +21,17 @@ text_sensor:
     id: bedside_early_ha
     entity_id: automation.early_morning
     on_value:
-      - lvgl.label.update:
-          id: bedside_early_state
-          text: !lambda |-
-            return std::string("Early morning: ") + x;
+      - lambda: |-
+          auto *sw = id(bedside_early_switch);
+          if (x == "on" || x == "off") {
+            if (x == "on")
+              lv_obj_add_state(sw, LV_STATE_CHECKED);
+            else
+              lv_obj_remove_state(sw, LV_STATE_CHECKED);
+            lv_obj_remove_state(sw, LV_STATE_DISABLED);
+          } else {
+            lv_obj_add_state(sw, LV_STATE_DISABLED);
+          }
 
   - platform: wifi_info
     ssid:
