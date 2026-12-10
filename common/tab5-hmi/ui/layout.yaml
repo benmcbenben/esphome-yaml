@@ -5,7 +5,7 @@ substitutions:
 
   lvgl_buffer_size: "100%"
 
-  color_scheme: "light"
+  color_scheme: "dark"
 
   no_artwork_url: "https://raw.githubusercontent.com/m5stack/esphome-yaml/main/img/no-artwork.png"
 
@@ -688,9 +688,9 @@ lvgl:
                           if (wide) {
                             place(id(card_time), 0, 6, 0);
 
-                            place(id(card_now_playing), 0, 2, 1);
-                            place(id(card_assistant), 2, 2, 1);
-                            place(id(card_weather), 4, 2, 1);
+                            place(id(card_now_playing), 0, 2, 4);
+                            place(id(card_assistant), 2, 2, 4);
+                            place(id(card_weather), 4, 2, 4);
 
                             place(id(card_calendar), 0, 2, 2);
                             place(id(fav_living_light), 2, 2, 2);
@@ -698,7 +698,7 @@ lvgl:
 
                             place(id(fav_floor_lamp), 0, 3, 3);
                             place(id(fav_spotlights), 3, 3, 3);
-                            place(id(quick_actions_row), 0, 6, 4);
+                            place(id(quick_actions_row), 0, 6, 1);
                             lv_obj_add_flag(id(favorites_header), LV_OBJ_FLAG_HIDDEN);
                             lv_obj_add_flag(id(quick_actions_label), LV_OBJ_FLAG_HIDDEN);
                           } else {
@@ -761,7 +761,7 @@ lvgl:
                                         - label:
                                             id: home_clock
                                             text: "--:--"
-                                            text_font: google_sans_28
+                                            text_font: google_sans_64
                                             text_color: ${ha_onprimarycontainer}
                                         - label:
                                             id: home_date
@@ -1322,26 +1322,51 @@ lvgl:
                           grid_cell_row_pos: 7
                           layout:
                             type: flex
-                            flex_flow: row
+                            flex_flow: row_wrap
                             flex_align_main: start
                             flex_align_cross: center
                             pad_column: 10
                           widgets:
                             - md3_button:
                                 id: btn_mode_sleep
-                                text: "Sleep"
+                                text: "Bedtime"
                                 icon: "mdi:weather-night"
                                 variant: tonal
+                                on_click:
+                                  - homeassistant.action:
+                                      action: scene.turn_on
+                                      data:
+                                        entity_id: scene.bedroom_bedtime
                             - md3_button:
                                 id: btn_mode_home
-                                text: "Home"
+                                text: "Evening"
                                 icon: "mdi:home-outline"
-                                variant: filled
+                                variant: tonal
+                                on_click:
+                                  - homeassistant.action:
+                                      action: scene.turn_on
+                                      data:
+                                        entity_id: scene.bedroom_evening
                             - md3_button:
                                 id: btn_mode_away
-                                text: "Away"
+                                text: "Ready to sleep"
                                 icon: "mdi:home-export-outline"
-                                variant: outlined
+                                variant: tonal
+                                on_click:
+                                  - homeassistant.action:
+                                      action: automation.trigger
+                                      data:
+                                        entity_id: automation.house_ready_to_sleep
+                            - md3_button:
+                                id: btn_bedside_sleep_time
+                                text: "Sleep time"
+                                icon: "mdi:weather-night"
+                                variant: tonal
+                                on_click:
+                                  - homeassistant.action:
+                                      action: automation.trigger
+                                      data:
+                                        entity_id: automation.sleep_time
 
           - obj:
               id: dashboard_page
