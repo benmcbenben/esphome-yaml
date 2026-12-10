@@ -1564,11 +1564,107 @@ lvgl:
                                               entity_id: light.bedroom_strip
                                             data_template:
                                               rgb_color: "{{ [160, 60, 255] }}"
-                                  - md3_button:
-                                      text: "Colour"
-                                      variant: tonal
+                                  - obj:
+                                      width: 44
+                                      height: 44
+                                      radius: 22
+                                      clip_corner: true
+                                      border_width: 1
+                                      border_color: 0x68717C
+                                      pad_all: 0
+                                      clickable: true
                                       on_click:
+                                        - lambda: |-
+                                            float h, sat;
+                                            const auto &raw = id(bedside_beam_hs).state;
+                                            const char *p = raw.c_str();
+                                            while (*p && (*p == '[' || *p == '(' || *p == ' ')) ++p;
+                                            if (sscanf(p, "%f , %f", &h, &sat) == 2 && std::isfinite(h) && std::isfinite(sat)) {
+                                              lv_slider_set_value(id(bedside_picker_hue), (int) h % 360, LV_ANIM_OFF);
+                                              lv_slider_set_value(id(bedside_picker_sat), (int) sat, LV_ANIM_OFF);
+                                            }
+                                            lv_slider_set_value(id(bedside_picker_level), lv_slider_get_value(id(bedside_brightness)), LV_ANIM_OFF);
+                                            auto c = lv_color_hsv_to_rgb(lv_slider_get_value(id(bedside_picker_hue)), lv_slider_get_value(id(bedside_picker_sat)), lv_slider_get_value(id(bedside_picker_level)));
+                                            lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
                                         - lvgl.obj.update: {id: bedside_colour_overlay, hidden: false}
+                                      widgets:
+                                        - obj:
+                                            x: 0
+                                            y: 0
+                                            width: 7
+                                            height: 44
+                                            radius: 0
+                                            border_width: 0
+                                            pad_all: 0
+                                            bg_color: 0xFF0000
+                                            bg_opa: COVER
+                                            clickable: false
+                                        - obj:
+                                            x: 6
+                                            y: 0
+                                            width: 7
+                                            height: 44
+                                            radius: 0
+                                            border_width: 0
+                                            pad_all: 0
+                                            bg_color: 0xFFAA00
+                                            bg_opa: COVER
+                                            clickable: false
+                                        - obj:
+                                            x: 12
+                                            y: 0
+                                            width: 7
+                                            height: 44
+                                            radius: 0
+                                            border_width: 0
+                                            pad_all: 0
+                                            bg_color: 0xFFFF00
+                                            bg_opa: COVER
+                                            clickable: false
+                                        - obj:
+                                            x: 18
+                                            y: 0
+                                            width: 7
+                                            height: 44
+                                            radius: 0
+                                            border_width: 0
+                                            pad_all: 0
+                                            bg_color: 0x00DD00
+                                            bg_opa: COVER
+                                            clickable: false
+                                        - obj:
+                                            x: 24
+                                            y: 0
+                                            width: 7
+                                            height: 44
+                                            radius: 0
+                                            border_width: 0
+                                            pad_all: 0
+                                            bg_color: 0x00DDFF
+                                            bg_opa: COVER
+                                            clickable: false
+                                        - obj:
+                                            x: 30
+                                            y: 0
+                                            width: 7
+                                            height: 44
+                                            radius: 0
+                                            border_width: 0
+                                            pad_all: 0
+                                            bg_color: 0x3333FF
+                                            bg_opa: COVER
+                                            clickable: false
+                                        - obj:
+                                            x: 36
+                                            y: 0
+                                            width: 7
+                                            height: 44
+                                            radius: 0
+                                            border_width: 0
+                                            pad_all: 0
+                                            bg_color: 0xCC00FF
+                                            bg_opa: COVER
+                                            clickable: false
                             - obj:
                                 width: 100%
                                 height: SIZE_CONTENT
@@ -3628,7 +3724,7 @@ lvgl:
           clickable: true
           widgets:
             - obj:
-                width: 520
+                width: 560
                 height: SIZE_CONTENT
                 align: CENTER
                 radius: 20
@@ -3640,7 +3736,7 @@ lvgl:
                   type: flex
                   flex_flow: column
                   flex_align_cross: center
-                  pad_row: 10
+                  pad_row: 6
                 widgets:
                   - label:
                       text: "Bedroom Beam colour"
@@ -3654,6 +3750,185 @@ lvgl:
                       border_width: 0
                       bg_color: 0xFFFFFF
                       bg_opa: COVER
+                  - obj:
+                      width: 100%
+                      height: 42
+                      bg_opa: 0
+                      border_width: 0
+                      pad_all: 0
+                      layout:
+                        type: flex
+                        flex_flow: row
+                        flex_align_main: space_evenly
+                      widgets:
+                        - button:
+                            width: 34
+                            height: 34
+                            radius: 17
+                            bg_color: 0xFF0000
+                            bg_opa: COVER
+                            border_width: 0
+                            pad_all: 0
+                            on_click:
+                              - lambda: |-
+                                  lv_slider_set_value(id(bedside_picker_hue), 0, LV_ANIM_OFF);
+                                  lv_slider_set_value(id(bedside_picker_sat), 100, LV_ANIM_OFF);
+                                  auto c = lv_color_hsv_to_rgb(0, 100, lv_slider_get_value(id(bedside_picker_level)));
+                                  lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
+                        - button:
+                            width: 34
+                            height: 34
+                            radius: 17
+                            bg_color: 0xFF8000
+                            bg_opa: COVER
+                            border_width: 0
+                            pad_all: 0
+                            on_click:
+                              - lambda: |-
+                                  lv_slider_set_value(id(bedside_picker_hue), 30, LV_ANIM_OFF);
+                                  lv_slider_set_value(id(bedside_picker_sat), 100, LV_ANIM_OFF);
+                                  auto c = lv_color_hsv_to_rgb(30, 100, lv_slider_get_value(id(bedside_picker_level)));
+                                  lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
+                        - button:
+                            width: 34
+                            height: 34
+                            radius: 17
+                            bg_color: 0xFFFF00
+                            bg_opa: COVER
+                            border_width: 0
+                            pad_all: 0
+                            on_click:
+                              - lambda: |-
+                                  lv_slider_set_value(id(bedside_picker_hue), 60, LV_ANIM_OFF);
+                                  lv_slider_set_value(id(bedside_picker_sat), 100, LV_ANIM_OFF);
+                                  auto c = lv_color_hsv_to_rgb(60, 100, lv_slider_get_value(id(bedside_picker_level)));
+                                  lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
+                        - button:
+                            width: 34
+                            height: 34
+                            radius: 17
+                            bg_color: 0x80FF00
+                            bg_opa: COVER
+                            border_width: 0
+                            pad_all: 0
+                            on_click:
+                              - lambda: |-
+                                  lv_slider_set_value(id(bedside_picker_hue), 90, LV_ANIM_OFF);
+                                  lv_slider_set_value(id(bedside_picker_sat), 100, LV_ANIM_OFF);
+                                  auto c = lv_color_hsv_to_rgb(90, 100, lv_slider_get_value(id(bedside_picker_level)));
+                                  lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
+                        - button:
+                            width: 34
+                            height: 34
+                            radius: 17
+                            bg_color: 0x00FF00
+                            bg_opa: COVER
+                            border_width: 0
+                            pad_all: 0
+                            on_click:
+                              - lambda: |-
+                                  lv_slider_set_value(id(bedside_picker_hue), 120, LV_ANIM_OFF);
+                                  lv_slider_set_value(id(bedside_picker_sat), 100, LV_ANIM_OFF);
+                                  auto c = lv_color_hsv_to_rgb(120, 100, lv_slider_get_value(id(bedside_picker_level)));
+                                  lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
+                        - button:
+                            width: 34
+                            height: 34
+                            radius: 17
+                            bg_color: 0x00FF80
+                            bg_opa: COVER
+                            border_width: 0
+                            pad_all: 0
+                            on_click:
+                              - lambda: |-
+                                  lv_slider_set_value(id(bedside_picker_hue), 150, LV_ANIM_OFF);
+                                  lv_slider_set_value(id(bedside_picker_sat), 100, LV_ANIM_OFF);
+                                  auto c = lv_color_hsv_to_rgb(150, 100, lv_slider_get_value(id(bedside_picker_level)));
+                                  lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
+                        - button:
+                            width: 34
+                            height: 34
+                            radius: 17
+                            bg_color: 0x00FFFF
+                            bg_opa: COVER
+                            border_width: 0
+                            pad_all: 0
+                            on_click:
+                              - lambda: |-
+                                  lv_slider_set_value(id(bedside_picker_hue), 180, LV_ANIM_OFF);
+                                  lv_slider_set_value(id(bedside_picker_sat), 100, LV_ANIM_OFF);
+                                  auto c = lv_color_hsv_to_rgb(180, 100, lv_slider_get_value(id(bedside_picker_level)));
+                                  lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
+                        - button:
+                            width: 34
+                            height: 34
+                            radius: 17
+                            bg_color: 0x0080FF
+                            bg_opa: COVER
+                            border_width: 0
+                            pad_all: 0
+                            on_click:
+                              - lambda: |-
+                                  lv_slider_set_value(id(bedside_picker_hue), 210, LV_ANIM_OFF);
+                                  lv_slider_set_value(id(bedside_picker_sat), 100, LV_ANIM_OFF);
+                                  auto c = lv_color_hsv_to_rgb(210, 100, lv_slider_get_value(id(bedside_picker_level)));
+                                  lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
+                        - button:
+                            width: 34
+                            height: 34
+                            radius: 17
+                            bg_color: 0x0000FF
+                            bg_opa: COVER
+                            border_width: 0
+                            pad_all: 0
+                            on_click:
+                              - lambda: |-
+                                  lv_slider_set_value(id(bedside_picker_hue), 240, LV_ANIM_OFF);
+                                  lv_slider_set_value(id(bedside_picker_sat), 100, LV_ANIM_OFF);
+                                  auto c = lv_color_hsv_to_rgb(240, 100, lv_slider_get_value(id(bedside_picker_level)));
+                                  lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
+                        - button:
+                            width: 34
+                            height: 34
+                            radius: 17
+                            bg_color: 0x8000FF
+                            bg_opa: COVER
+                            border_width: 0
+                            pad_all: 0
+                            on_click:
+                              - lambda: |-
+                                  lv_slider_set_value(id(bedside_picker_hue), 270, LV_ANIM_OFF);
+                                  lv_slider_set_value(id(bedside_picker_sat), 100, LV_ANIM_OFF);
+                                  auto c = lv_color_hsv_to_rgb(270, 100, lv_slider_get_value(id(bedside_picker_level)));
+                                  lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
+                        - button:
+                            width: 34
+                            height: 34
+                            radius: 17
+                            bg_color: 0xFF00FF
+                            bg_opa: COVER
+                            border_width: 0
+                            pad_all: 0
+                            on_click:
+                              - lambda: |-
+                                  lv_slider_set_value(id(bedside_picker_hue), 300, LV_ANIM_OFF);
+                                  lv_slider_set_value(id(bedside_picker_sat), 100, LV_ANIM_OFF);
+                                  auto c = lv_color_hsv_to_rgb(300, 100, lv_slider_get_value(id(bedside_picker_level)));
+                                  lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
+                        - button:
+                            width: 34
+                            height: 34
+                            radius: 17
+                            bg_color: 0xFF0080
+                            bg_opa: COVER
+                            border_width: 0
+                            pad_all: 0
+                            on_click:
+                              - lambda: |-
+                                  lv_slider_set_value(id(bedside_picker_hue), 330, LV_ANIM_OFF);
+                                  lv_slider_set_value(id(bedside_picker_sat), 100, LV_ANIM_OFF);
+                                  auto c = lv_color_hsv_to_rgb(330, 100, lv_slider_get_value(id(bedside_picker_level)));
+                                  lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
                   - label:
                       text: "Hue"
                       text_color: 0xE4EFFA
