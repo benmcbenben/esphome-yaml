@@ -15,14 +15,16 @@ text_sensor:
     on_value:
       - lvgl.label.update:
           id: bedside_beam_state
-          text: !lambda return std::string("Bedroom Beam: ") + x;
+          text: !lambda |-
+            return std::string("Bedroom Beam: ") + x;
   - platform: homeassistant
     id: bedside_early_ha
     entity_id: automation.early_morning
     on_value:
       - lvgl.label.update:
           id: bedside_early_state
-          text: !lambda return std::string("Early morning: ") + x;
+          text: !lambda |-
+            return std::string("Early morning: ") + x;
 
   - platform: wifi_info
     ssid:
