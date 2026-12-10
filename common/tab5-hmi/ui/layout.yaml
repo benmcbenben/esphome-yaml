@@ -1401,9 +1401,16 @@ lvgl:
                                   flex_flow: row_wrap
                                   pad_column: 8
                                 widgets:
-                                  - md3_button:
-                                      text: "Warm"
-                                      variant: outlined
+                                  - button:
+                                      width: 44
+                                      height: 44
+                                      radius: 22
+                                      bg_color: 0xFFB45A
+                                      bg_opa: COVER
+                                      border_width: 1
+                                      border_color: 0x68717C
+                                      shadow_width: 0
+                                      pad_all: 0
                                       on_click:
                                         - homeassistant.action:
                                             action: light.turn_on
@@ -1411,9 +1418,16 @@ lvgl:
                                               entity_id: light.bedroom_strip
                                             data_template:
                                               rgb_color: "{{ [255, 180, 90] }}"
-                                  - md3_button:
-                                      text: "White"
-                                      variant: outlined
+                                  - button:
+                                      width: 44
+                                      height: 44
+                                      radius: 22
+                                      bg_color: 0xFFFFFF
+                                      bg_opa: COVER
+                                      border_width: 1
+                                      border_color: 0x68717C
+                                      shadow_width: 0
+                                      pad_all: 0
                                       on_click:
                                         - homeassistant.action:
                                             action: light.turn_on
@@ -1421,9 +1435,16 @@ lvgl:
                                               entity_id: light.bedroom_strip
                                             data_template:
                                               rgb_color: "{{ [255, 255, 255] }}"
-                                  - md3_button:
-                                      text: "Red"
-                                      variant: outlined
+                                  - button:
+                                      width: 44
+                                      height: 44
+                                      radius: 22
+                                      bg_color: 0xFF0000
+                                      bg_opa: COVER
+                                      border_width: 1
+                                      border_color: 0x68717C
+                                      shadow_width: 0
+                                      pad_all: 0
                                       on_click:
                                         - homeassistant.action:
                                             action: light.turn_on
@@ -1431,9 +1452,16 @@ lvgl:
                                               entity_id: light.bedroom_strip
                                             data_template:
                                               rgb_color: "{{ [255, 0, 0] }}"
-                                  - md3_button:
-                                      text: "Green"
-                                      variant: outlined
+                                  - button:
+                                      width: 44
+                                      height: 44
+                                      radius: 22
+                                      bg_color: 0x00FF00
+                                      bg_opa: COVER
+                                      border_width: 1
+                                      border_color: 0x68717C
+                                      shadow_width: 0
+                                      pad_all: 0
                                       on_click:
                                         - homeassistant.action:
                                             action: light.turn_on
@@ -1441,9 +1469,16 @@ lvgl:
                                               entity_id: light.bedroom_strip
                                             data_template:
                                               rgb_color: "{{ [0, 255, 0] }}"
-                                  - md3_button:
-                                      text: "Blue"
-                                      variant: outlined
+                                  - button:
+                                      width: 44
+                                      height: 44
+                                      radius: 22
+                                      bg_color: 0x0000FF
+                                      bg_opa: COVER
+                                      border_width: 1
+                                      border_color: 0x68717C
+                                      shadow_width: 0
+                                      pad_all: 0
                                       on_click:
                                         - homeassistant.action:
                                             action: light.turn_on
@@ -1451,9 +1486,16 @@ lvgl:
                                               entity_id: light.bedroom_strip
                                             data_template:
                                               rgb_color: "{{ [0, 0, 255] }}"
-                                  - md3_button:
-                                      text: "Purple"
-                                      variant: outlined
+                                  - button:
+                                      width: 44
+                                      height: 44
+                                      radius: 22
+                                      bg_color: 0xA03CFF
+                                      bg_opa: COVER
+                                      border_width: 1
+                                      border_color: 0x68717C
+                                      shadow_width: 0
+                                      pad_all: 0
                                       on_click:
                                         - homeassistant.action:
                                             action: light.turn_on
