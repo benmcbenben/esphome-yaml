@@ -13,13 +13,13 @@ substitutions:
 globals:
   - id: backlight_user_percent
     type: float
-    restore_value: true
-    initial_value: "70"
+    restore_value: false
+    initial_value: "80"
 
   - id: saver_brightness
     type: float
     restore_value: false
-    initial_value: "20"
+    initial_value: "10"
   - id: saver_active
     type: bool
     restore_value: false
@@ -289,7 +289,8 @@ script:
           lv_obj_set_hidden(id(saver_clock), false);
           lv_obj_set_hidden(id(saver_overlay), true);
 
-          const float percent = id(backlight_user_percent);
+          const auto now = id(ha_time).now();
+          const float percent = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : id(backlight_user_percent);
           if (percent < 1.0f)
             id(backlight)->turn_off().perform();
           else
@@ -593,8 +594,6 @@ interval:
                 static_cast<int>(lroundf(id(backlight).remote_values.get_brightness() * 100.0f)), 10,
                 100);
             if (lv_slider_get_value(id(slider_brightness)) != percent) {
-              id(backlight_user_percent) = percent;
-
               id(brightness_request) = -1.0f;
               lv_slider_set_value(id(slider_brightness), percent, LV_ANIM_OFF);
               id(brightness_request) = -1.0f;
@@ -657,9 +656,13 @@ interval:
                   ? OFF_TIMEOUTS[off_index]
                   : 0;
 
-          if ((id(saver_active) || id(screen_off_active)) && idle < 2) {
-            id(screen_wake)->execute();
-            return;
+          if (id(saver_active) || id(screen_off_active)) {
+            // Wake only after the overlay receives a release, not on initial touch.
+          } else {
+            const auto now = id(ha_time).now();
+            const float target = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : id(backlight_user_percent);
+            if (!id(backlight).remote_values.is_on() || fabsf(id(backlight).remote_values.get_brightness() * 100.0f - target) > 1.0f)
+              id(backlight)->turn_on().set_brightness(target / 100.0f).set_transition_length(250).perform();
           }
 
           auto apply_light = [](float percent) {
@@ -669,11 +672,12 @@ interval:
               id(backlight)->turn_on().set_brightness(percent / 100.0f).set_transition_length(250).perform();
           };
 
-          if (off_after != 0 && idle >= off_after) {
+          if (off_after != 0 && idle >= dim_after + off_after) {
             if (!id(screen_off_active)) {
               id(saver_active) = true;
               id(screen_off_active) = true;
 
+              lv_obj_move_foreground(id(saver_overlay));
               lv_obj_set_hidden(id(saver_overlay), false);
               lv_obj_set_hidden(id(saver_scrim), true);
               lv_obj_set_hidden(id(saver_clock), true);
@@ -687,6 +691,7 @@ interval:
               id(saver_active) = true;
               id(screen_off_active) = false;
 
+              lv_obj_move_foreground(id(saver_overlay));
               lv_obj_set_hidden(id(saver_overlay), false);
               lv_obj_set_hidden(id(saver_scrim), false);
               lv_obj_set_hidden(id(saver_clock), false);
