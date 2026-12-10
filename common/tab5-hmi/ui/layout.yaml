@@ -652,7 +652,7 @@ lvgl:
                         - content
                       grid_cell_x_align: stretch
                       grid_cell_y_align: start
-                      pad_row: 10
+                      pad_row: 4
                       pad_column: 10
 
                     on_size_change:
@@ -671,7 +671,6 @@ lvgl:
                           static const int32_t rows_tall[] = {
                               LV_GRID_CONTENT, LV_GRID_CONTENT, LV_GRID_CONTENT,
                               LV_GRID_CONTENT, LV_GRID_CONTENT, LV_GRID_CONTENT,
-                              LV_GRID_CONTENT, LV_GRID_CONTENT,
                               LV_GRID_TEMPLATE_LAST};
                           static const int32_t rows_wide[] = {
                               LV_GRID_CONTENT, LV_GRID_CONTENT, LV_GRID_CONTENT,
@@ -693,12 +692,17 @@ lvgl:
                           for (auto *tile : demo) lv_obj_add_flag(tile, LV_OBJ_FLAG_HIDDEN);
                           lv_obj_update_layout(id(home_grid));
                     widgets:
-                      - md3_card:
+                      - obj:
                           id: card_time
-                          variant: filled
-
-                          bg_color: ${ha_surface}
-                          text_color: ${ha_onsurface}
+                          width: 100%
+                          height: SIZE_CONTENT
+                          bg_opa: 0
+                          border_width: 0
+                          pad_all: 0
+                          layout:
+                            type: flex
+                            flex_flow: column
+                            flex_align_cross: center
                           grid_cell_column_pos: 0
                           grid_cell_column_span: 6
                           grid_cell_row_pos: 0
@@ -1353,7 +1357,7 @@ lvgl:
                           layout:
                             type: flex
                             flex_flow: column
-                            pad_row: 10
+                            pad_row: 4
                           widgets:
                             - obj:
                                 width: 100%
@@ -1398,7 +1402,7 @@ lvgl:
                                                     entity_id: light.bedroom_strip
                             - obj:
                                 width: 100%
-                                height: 40
+                                height: 32
                                 bg_opa: 0
                                 border_width: 0
                                 pad_left: 8
