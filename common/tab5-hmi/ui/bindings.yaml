@@ -9,6 +9,21 @@ esphome:
     - ui_helpers.h
 
 text_sensor:
+  - platform: homeassistant
+    id: bedside_beam_ha
+    entity_id: light.bedroom_strip
+    on_value:
+      - lvgl.label.update:
+          id: bedside_beam_state
+          text: !lambda return std::string("Bedroom Beam: ") + x;
+  - platform: homeassistant
+    id: bedside_early_ha
+    entity_id: automation.early_morning
+    on_value:
+      - lvgl.label.update:
+          id: bedside_early_state
+          text: !lambda return std::string("Early morning: ") + x;
+
   - platform: wifi_info
     ssid:
       id: wifi_ssid
@@ -34,6 +49,15 @@ text_sensor:
                               tab5_ui::wifi_glyph(id(wifi_signal_dbm).state, online));
 
 sensor:
+  - platform: homeassistant
+    id: bedside_brightness_ha
+    entity_id: light.bedroom_strip
+    attribute: brightness
+    on_value:
+      - lambda: |-
+          if (!std::isnan(x) && !lv_obj_has_state(id(bedside_brightness), LV_STATE_PRESSED))
+            lv_slider_set_value(id(bedside_brightness), (int) (x * 100.0f / 255.0f + 0.5f), LV_ANIM_OFF);
+
   - platform: wifi_signal
     id: wifi_signal_dbm
     name: "Wi-Fi signal"
@@ -88,7 +112,7 @@ interval:
             lv_label_set_text(id(home_clock), buf);
 
           const std::string date =
-              str_sprintf("%s %u", now.strftime("%A, %b").c_str(), now.day_of_month);
+              str_sprintf("%s, %u %s", now.strftime("%A").c_str(), now.day_of_month, now.strftime("%B").c_str());
 
           if (!lv_obj_has_flag(id(saver_overlay), LV_OBJ_FLAG_HIDDEN) &&
               !lv_obj_has_flag(id(saver_clock), LV_OBJ_FLAG_HIDDEN)) {
@@ -109,7 +133,7 @@ interval:
               const auto now = id(ha_time).now();
               return now.is_valid() && now.hour < 5;
           then:
-            - lvgl.md3_app_bar.update: {id: page_bar, title: "Good night"}
+            - lvgl.md3_app_bar.update: {id: page_bar, title: "Bedroom"}
             - globals.set:
                 id: ui_greeting
                 value: "0"
@@ -121,7 +145,7 @@ interval:
               const auto now = id(ha_time).now();
               return now.is_valid() && now.hour >= 5 && now.hour < 12;
           then:
-            - lvgl.md3_app_bar.update: {id: page_bar, title: "Good morning"}
+            - lvgl.md3_app_bar.update: {id: page_bar, title: "Bedroom"}
             - globals.set:
                 id: ui_greeting
                 value: "1"
@@ -133,7 +157,7 @@ interval:
               const auto now = id(ha_time).now();
               return now.is_valid() && now.hour >= 12 && now.hour < 18;
           then:
-            - lvgl.md3_app_bar.update: {id: page_bar, title: "Good afternoon"}
+            - lvgl.md3_app_bar.update: {id: page_bar, title: "Bedroom"}
             - globals.set:
                 id: ui_greeting
                 value: "2"
@@ -145,7 +169,7 @@ interval:
               const auto now = id(ha_time).now();
               return now.is_valid() && now.hour >= 18;
           then:
-            - lvgl.md3_app_bar.update: {id: page_bar, title: "Good evening"}
+            - lvgl.md3_app_bar.update: {id: page_bar, title: "Bedroom"}
             - globals.set:
                 id: ui_greeting
                 value: "3"
