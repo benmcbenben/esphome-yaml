@@ -13,10 +13,17 @@ text_sensor:
     id: bedside_beam_ha
     entity_id: light.bedroom_strip
     on_value:
-      - lvgl.label.update:
-          id: bedside_beam_state
-          text: !lambda |-
-            return std::string("Bedroom Beam: ") + x;
+      - lambda: |-
+          auto *sw = id(bedside_beam_switch);
+          if (x == "on" || x == "off") {
+            if (x == "on")
+              lv_obj_add_state(sw, LV_STATE_CHECKED);
+            else
+              lv_obj_remove_state(sw, LV_STATE_CHECKED);
+            lv_obj_remove_state(sw, LV_STATE_DISABLED);
+          } else {
+            lv_obj_add_state(sw, LV_STATE_DISABLED);
+          }
   - platform: homeassistant
     id: bedside_early_ha
     entity_id: automation.early_morning
@@ -64,8 +71,11 @@ sensor:
     attribute: brightness
     on_value:
       - lambda: |-
-          if (!std::isnan(x) && !lv_obj_has_state(id(bedside_brightness), LV_STATE_PRESSED))
-            lv_slider_set_value(id(bedside_brightness), (int) (x * 100.0f / 255.0f + 0.5f), LV_ANIM_OFF);
+          if (!std::isnan(x) && !lv_obj_has_state(id(bedside_brightness), LV_STATE_PRESSED)) {
+            int pct = (int) (x * 100.0f / 255.0f + 0.5f);
+            lv_slider_set_value(id(bedside_brightness), pct, LV_ANIM_OFF);
+            lv_label_set_text_fmt(id(bedside_brightness_label), "%d%%", pct);
+          }
 
   - platform: wifi_signal
     id: wifi_signal_dbm
