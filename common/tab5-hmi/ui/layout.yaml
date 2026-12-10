@@ -1517,24 +1517,37 @@ lvgl:
                                 widgets:
                                   - label:
                                       id: bedside_early_state
-                                      text: "Early morning: --"
+                                      text: "Early morning"
                                       text_font: google_sans_16_bold
-                                  - md3_button:
-                                      text: "Enable"
-                                      variant: tonal
-                                      on_click:
-                                        - homeassistant.action:
-                                            action: automation.turn_on
-                                            data:
-                                              entity_id: automation.early_morning
-                                  - md3_button:
-                                      text: "Disable"
-                                      variant: outlined
-                                      on_click:
-                                        - homeassistant.action:
-                                            action: automation.turn_off
-                                            data:
-                                              entity_id: automation.early_morning
+                                  - md3_switch:
+                                      id: bedside_early_switch
+                                      state:
+                                        checked: false
+                                        disabled: true
+                                      on_value:
+                                        - if:
+                                            condition:
+                                              lambda: |-
+                                                return id(bedside_early_ha).state == "on" || id(bedside_early_ha).state == "off";
+                                            then:
+                                              - if:
+                                                  condition:
+                                                    lambda: |-
+                                                      return lv_obj_has_state(id(bedside_early_switch), LV_STATE_CHECKED) && id(bedside_early_ha).state == "off";
+                                                  then:
+                                                    - homeassistant.action:
+                                                        action: automation.turn_on
+                                                        data:
+                                                          entity_id: automation.early_morning
+                                              - if:
+                                                  condition:
+                                                    lambda: |-
+                                                      return !lv_obj_has_state(id(bedside_early_switch), LV_STATE_CHECKED) && id(bedside_early_ha).state == "on";
+                                                  then:
+                                                    - homeassistant.action:
+                                                        action: automation.turn_off
+                                                        data:
+                                                          entity_id: automation.early_morning
 
           - obj:
               id: dashboard_page
