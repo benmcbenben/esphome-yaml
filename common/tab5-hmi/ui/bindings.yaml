@@ -10,6 +10,11 @@ esphome:
 
 text_sensor:
   - platform: homeassistant
+    id: bedside_beam_hs
+    entity_id: light.bedroom_strip
+    attribute: hs_color
+    internal: true
+  - platform: homeassistant
     id: bedside_beam_ha
     entity_id: light.bedroom_strip
     on_value:
