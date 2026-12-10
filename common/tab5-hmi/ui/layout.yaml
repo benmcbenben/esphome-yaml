@@ -455,7 +455,7 @@ lvgl:
 
         app_bar:
           id: page_bar
-          title: "Welcome"
+          title: "Bedroom"
           variant: small
 
           actions:
@@ -546,7 +546,7 @@ lvgl:
                 - lvgl.obj.update: {id: music_page, hidden: true}
                 - lvgl.obj.update: {id: settings_page, hidden: true}
                 - lvgl.obj.update: {id: room_stats_row, hidden: true}
-                - lvgl.md3_app_bar.update: {id: page_bar, title: "Welcome"}
+                - lvgl.md3_app_bar.update: {id: page_bar, title: "Bedroom"}
                 - script.execute: {id: restore_page_scroll, page: 0}
             - id: nav_rooms
               label: "Rooms"
@@ -685,48 +685,19 @@ lvgl:
                                                  LV_GRID_ALIGN_START, row, 1);
                           };
 
-                          if (wide) {
-                            place(id(card_time), 0, 6, 0);
-
-                            place(id(card_now_playing), 0, 2, 4);
-                            place(id(card_assistant), 2, 2, 4);
-                            place(id(card_weather), 4, 2, 4);
-
-                            place(id(card_calendar), 0, 2, 2);
-                            place(id(fav_living_light), 2, 2, 2);
-                            place(id(fav_air_conditioner), 4, 2, 2);
-
-                            place(id(fav_floor_lamp), 0, 3, 3);
-                            place(id(fav_spotlights), 3, 3, 3);
-                            place(id(quick_actions_row), 0, 6, 1);
-                            lv_obj_add_flag(id(favorites_header), LV_OBJ_FLAG_HIDDEN);
-                            lv_obj_add_flag(id(quick_actions_label), LV_OBJ_FLAG_HIDDEN);
-                          } else {
-                            place(id(card_time), 0, 6, 0);
-                            place(id(card_now_playing), 0, 3, 1);
-                            place(id(card_assistant), 3, 3, 1);
-                            place(id(card_weather), 0, 3, 2);
-                            place(id(card_calendar), 3, 3, 2);
-                            place(id(favorites_header), 0, 6, 3);
-                            place(id(fav_living_light), 0, 3, 4);
-                            place(id(fav_air_conditioner), 3, 3, 4);
-                            place(id(fav_floor_lamp), 0, 3, 5);
-                            place(id(fav_spotlights), 3, 3, 5);
-                            place(id(quick_actions_label), 0, 6, 6);
-                            place(id(quick_actions_row), 0, 6, 7);
-                            lv_obj_remove_flag(id(favorites_header), LV_OBJ_FLAG_HIDDEN);
-                            lv_obj_remove_flag(id(quick_actions_label), LV_OBJ_FLAG_HIDDEN);
-                          }
+                          place(id(card_time), 0, 6, 0);
+                          place(id(quick_actions_row), 0, 6, 1);
+                          place(id(bedside_controls), 0, 6, 2);
+                          lv_obj_t *demo[] = {id(card_now_playing), id(card_assistant), id(card_weather), id(card_calendar), id(fav_living_light), id(fav_air_conditioner), id(fav_floor_lamp), id(fav_spotlights), id(favorites_header), id(quick_actions_label)};
+                          for (auto *tile : demo) lv_obj_add_flag(tile, LV_OBJ_FLAG_HIDDEN);
                           lv_obj_update_layout(id(home_grid));
                     widgets:
                       - md3_card:
                           id: card_time
                           variant: filled
-                          container: primary_container
-                          content: on_primary_container
 
-                          bg_color: ${ha_primarycontainer}
-                          text_color: ${ha_onprimarycontainer}
+                          bg_color: ${ha_surface}
+                          text_color: ${ha_onsurface}
                           grid_cell_column_pos: 0
                           grid_cell_column_span: 6
                           grid_cell_row_pos: 0
@@ -741,7 +712,7 @@ lvgl:
                                 layout:
                                   type: flex
                                   flex_flow: row
-                                  flex_align_main: space_between
+                                  flex_align_main: center
                                   flex_align_cross: center
                                 widgets:
                                   - obj:
@@ -755,23 +726,19 @@ lvgl:
                                         type: flex
                                         flex_flow: column
                                         flex_align_main: start
-                                        flex_align_cross: start
+                                        flex_align_cross: center
                                         pad_row: 2
                                       widgets:
                                         - label:
                                             id: home_clock
                                             text: "--:--"
                                             text_font: google_sans_64
-                                            text_color: ${ha_onprimarycontainer}
+                                            text_color: ${ha_onsurface}
                                         - label:
                                             id: home_date
                                             text: ""
                                             text_font: google_sans_14
-                                            text_color: ${ha_onprimarycontainer}
-                                  - label:
-                                      text: ${mdi_clock_outline}
-                                      text_font: mdi_32
-                                      text_color: ${ha_onprimarycontainer}
+                                            text_color: ${ha_onsurface}
 
                       - md3_card:
                           id: card_now_playing
@@ -1367,6 +1334,164 @@ lvgl:
                                       action: automation.trigger
                                       data:
                                         entity_id: automation.sleep_time
+
+                      - obj:
+                          id: bedside_controls
+                          width: 100%
+                          height: SIZE_CONTENT
+                          bg_opa: 0
+                          border_width: 0
+                          pad_all: 0
+                          grid_cell_column_pos: 0
+                          grid_cell_column_span: 6
+                          grid_cell_row_pos: 2
+                          layout:
+                            type: flex
+                            flex_flow: column
+                            pad_row: 10
+                          widgets:
+                            - obj:
+                                width: 100%
+                                height: SIZE_CONTENT
+                                bg_opa: 0
+                                border_width: 0
+                                pad_all: 0
+                                layout:
+                                  type: flex
+                                  flex_flow: row
+                                  flex_align_cross: center
+                                  pad_column: 12
+                                widgets:
+                                  - label:
+                                      id: bedside_beam_state
+                                      text: "Bedroom Beam: --"
+                                      text_font: google_sans_16_bold
+                                  - md3_button:
+                                      text: "Power"
+                                      variant: tonal
+                                      on_click:
+                                        - homeassistant.action:
+                                            action: light.toggle
+                                            data:
+                                              entity_id: light.bedroom_strip
+                                  - slider:
+                                      id: bedside_brightness
+                                      width: 35%
+                                      min_value: 1
+                                      max_value: 100
+                                      value: 50
+                                      on_release:
+                                        - homeassistant.action:
+                                            action: light.turn_on
+                                            data:
+                                              entity_id: light.bedroom_strip
+                                            data_template:
+                                              brightness_pct: "{{ level }}"
+                                            variables:
+                                              level: !lambda return lv_slider_get_value(id(bedside_brightness));
+                            - obj:
+                                width: 100%
+                                height: SIZE_CONTENT
+                                bg_opa: 0
+                                border_width: 0
+                                pad_all: 0
+                                layout:
+                                  type: flex
+                                  flex_flow: row_wrap
+                                  pad_column: 8
+                                widgets:
+                                  - md3_button:
+                                      text: "Warm"
+                                      variant: outlined
+                                      on_click:
+                                        - homeassistant.action:
+                                            action: light.turn_on
+                                            data:
+                                              entity_id: light.bedroom_strip
+                                            data_template:
+                                              rgb_color: "{{ [255, 180, 90] }}"
+                                  - md3_button:
+                                      text: "White"
+                                      variant: outlined
+                                      on_click:
+                                        - homeassistant.action:
+                                            action: light.turn_on
+                                            data:
+                                              entity_id: light.bedroom_strip
+                                            data_template:
+                                              rgb_color: "{{ [255, 255, 255] }}"
+                                  - md3_button:
+                                      text: "Red"
+                                      variant: outlined
+                                      on_click:
+                                        - homeassistant.action:
+                                            action: light.turn_on
+                                            data:
+                                              entity_id: light.bedroom_strip
+                                            data_template:
+                                              rgb_color: "{{ [255, 0, 0] }}"
+                                  - md3_button:
+                                      text: "Green"
+                                      variant: outlined
+                                      on_click:
+                                        - homeassistant.action:
+                                            action: light.turn_on
+                                            data:
+                                              entity_id: light.bedroom_strip
+                                            data_template:
+                                              rgb_color: "{{ [0, 255, 0] }}"
+                                  - md3_button:
+                                      text: "Blue"
+                                      variant: outlined
+                                      on_click:
+                                        - homeassistant.action:
+                                            action: light.turn_on
+                                            data:
+                                              entity_id: light.bedroom_strip
+                                            data_template:
+                                              rgb_color: "{{ [0, 0, 255] }}"
+                                  - md3_button:
+                                      text: "Purple"
+                                      variant: outlined
+                                      on_click:
+                                        - homeassistant.action:
+                                            action: light.turn_on
+                                            data:
+                                              entity_id: light.bedroom_strip
+                                            data_template:
+                                              rgb_color: "{{ [160, 60, 255] }}"
+                            - obj:
+                                width: 100%
+                                height: SIZE_CONTENT
+                                bg_opa: 0
+                                border_width: 0
+                                pad_all: 0
+                                layout:
+                                  type: flex
+                                  flex_flow: row
+                                  flex_align_cross: center
+                                  pad_column: 12
+                                widgets:
+                                  - label:
+                                      id: bedside_early_state
+                                      text: "Early morning: --"
+                                      text_font: google_sans_16_bold
+                                  - md3_button:
+                                      text: "Enable"
+                                      variant: tonal
+                                      on_click:
+                                        - homeassistant.action:
+                                            action: automation.turn_on
+                                            data:
+                                              entity_id: automation.early_morning
+                                  - md3_button:
+                                      text: "Disable"
+                                      variant: outlined
+                                      on_click:
+                                        - homeassistant.action:
+                                            action: automation.turn_off
+                                            data:
+                                              entity_id: automation.early_morning
 
           - obj:
               id: dashboard_page
