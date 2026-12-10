@@ -1564,6 +1564,11 @@ lvgl:
                                               entity_id: light.bedroom_strip
                                             data_template:
                                               rgb_color: "{{ [160, 60, 255] }}"
+                                  - md3_button:
+                                      text: "Colour"
+                                      variant: tonal
+                                      on_click:
+                                        - lvgl.obj.update: {id: bedside_colour_overlay, hidden: false}
                             - obj:
                                 width: 100%
                                 height: SIZE_CONTENT
@@ -3609,3 +3614,191 @@ lvgl:
                               - globals.set:
                                   id: pairing_confirm_request
                                   value: "1"
+
+      - obj:
+          id: bedside_colour_overlay
+          hidden: true
+          width: 100%
+          height: 100%
+          radius: 0
+          border_width: 0
+          pad_all: 0
+          bg_color: 0x0B1014
+          bg_opa: 0.85
+          clickable: true
+          widgets:
+            - obj:
+                width: 520
+                height: SIZE_CONTENT
+                align: CENTER
+                radius: 20
+                border_width: 0
+                pad_all: 16
+                bg_color: 0x202B36
+                bg_opa: COVER
+                layout:
+                  type: flex
+                  flex_flow: column
+                  flex_align_cross: center
+                  pad_row: 10
+                widgets:
+                  - label:
+                      text: "Bedroom Beam colour"
+                      text_font: google_sans_22_bold
+                      text_color: 0xE4EFFA
+                  - obj:
+                      id: bedside_colour_preview
+                      width: 100%
+                      height: 28
+                      radius: 10
+                      border_width: 0
+                      bg_color: 0xFFFFFF
+                      bg_opa: COVER
+                  - label:
+                      text: "Hue"
+                      text_color: 0xE4EFFA
+                  - slider:
+                      id: bedside_picker_hue
+                      width: 90%
+                      height: 16
+                      min_value: 0
+                      max_value: 359
+                      value: 0
+                      bg_color: 0x46576A
+                      bg_opa: COVER
+                      indicator:
+                        bg_color: 0x79BCEB
+                        bg_opa: COVER
+                      knob:
+                        bg_color: 0xD8EFFF
+                        bg_opa: COVER
+                        pad_all: 6
+                      on_value:
+                        - lambda: |-
+                            auto c = lv_color_hsv_to_rgb(lv_slider_get_value(id(bedside_picker_hue)), lv_slider_get_value(id(bedside_picker_sat)), lv_slider_get_value(id(bedside_picker_level)));
+                            lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
+                  - label:
+                      text: "Saturation"
+                      text_color: 0xE4EFFA
+                  - slider:
+                      id: bedside_picker_sat
+                      width: 90%
+                      height: 16
+                      min_value: 0
+                      max_value: 100
+                      value: 100
+                      bg_color: 0x46576A
+                      bg_opa: COVER
+                      indicator:
+                        bg_color: 0x79BCEB
+                        bg_opa: COVER
+                      knob:
+                        bg_color: 0xD8EFFF
+                        bg_opa: COVER
+                        pad_all: 6
+                      on_value:
+                        - lambda: |-
+                            auto c = lv_color_hsv_to_rgb(lv_slider_get_value(id(bedside_picker_hue)), lv_slider_get_value(id(bedside_picker_sat)), lv_slider_get_value(id(bedside_picker_level)));
+                            lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
+                  - label:
+                      text: "Brightness"
+                      text_color: 0xE4EFFA
+                  - slider:
+                      id: bedside_picker_level
+                      width: 90%
+                      height: 16
+                      min_value: 1
+                      max_value: 100
+                      value: 75
+                      bg_color: 0x46576A
+                      bg_opa: COVER
+                      indicator:
+                        bg_color: 0x79BCEB
+                        bg_opa: COVER
+                      knob:
+                        bg_color: 0xD8EFFF
+                        bg_opa: COVER
+                        pad_all: 6
+                      on_value:
+                        - lambda: |-
+                            auto c = lv_color_hsv_to_rgb(lv_slider_get_value(id(bedside_picker_hue)), lv_slider_get_value(id(bedside_picker_sat)), lv_slider_get_value(id(bedside_picker_level)));
+                            lv_obj_set_style_bg_color(id(bedside_colour_preview), c, LV_PART_MAIN);
+                  - obj:
+                      width: 100%
+                      height: SIZE_CONTENT
+                      bg_opa: 0
+                      border_width: 0
+                      pad_all: 0
+                      layout:
+                        type: flex
+                        flex_flow: row
+                        flex_align_main: space_evenly
+                      widgets:
+                        - md3_button:
+                            text: "2700K"
+                            variant: tonal
+                            on_click:
+                              - homeassistant.action:
+                                  action: light.turn_on
+                                  data:
+                                    entity_id: light.bedroom_strip
+                                    color_temp_kelvin: "2700"
+                        - md3_button:
+                            text: "3500K"
+                            variant: tonal
+                            on_click:
+                              - homeassistant.action:
+                                  action: light.turn_on
+                                  data:
+                                    entity_id: light.bedroom_strip
+                                    color_temp_kelvin: "3500"
+                        - md3_button:
+                            text: "4500K"
+                            variant: tonal
+                            on_click:
+                              - homeassistant.action:
+                                  action: light.turn_on
+                                  data:
+                                    entity_id: light.bedroom_strip
+                                    color_temp_kelvin: "4500"
+                        - md3_button:
+                            text: "6500K"
+                            variant: tonal
+                            on_click:
+                              - homeassistant.action:
+                                  action: light.turn_on
+                                  data:
+                                    entity_id: light.bedroom_strip
+                                    color_temp_kelvin: "6500"
+                  - obj:
+                      width: 100%
+                      height: SIZE_CONTENT
+                      bg_opa: 0
+                      border_width: 0
+                      pad_all: 0
+                      layout:
+                        type: flex
+                        flex_flow: row
+                        flex_align_main: space_evenly
+                      widgets:
+                        - md3_button:
+                            text: "Apply"
+                            variant: filled
+                            on_click:
+                              - homeassistant.action:
+                                  action: light.turn_on
+                                  data:
+                                    entity_id: light.bedroom_strip
+                                  data_template:
+                                    hs_color: "{{ [hue | float, sat | float] }}"
+                                    brightness_pct: "{{ level }}"
+                                  variables:
+                                    hue: !lambda return std::to_string(lv_slider_get_value(id(bedside_picker_hue)));
+                                    sat: !lambda return std::to_string(lv_slider_get_value(id(bedside_picker_sat)));
+                                    level: !lambda return std::to_string(lv_slider_get_value(id(bedside_picker_level)));
+                        - md3_button:
+                            text: "Close"
+                            variant: tonal
+                            on_click:
+                              - lvgl.obj.update: {id: bedside_colour_overlay, hidden: true}
+
