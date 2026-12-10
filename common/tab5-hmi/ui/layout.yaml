@@ -1290,13 +1290,14 @@ lvgl:
                           grid_cell_row_pos: 7
                           layout:
                             type: flex
-                            flex_flow: row_wrap
-                            flex_align_main: start
+                            flex_flow: row
+                            flex_align_main: space_evenly
                             flex_align_cross: center
                             pad_column: 10
                           widgets:
                             - md3_button:
                                 id: btn_mode_sleep
+                                flex_grow: 1
                                 text: "Bedtime"
                                 icon: "mdi:weather-night"
                                 variant: tonal
@@ -1307,6 +1308,7 @@ lvgl:
                                         entity_id: scene.bedroom_bedtime
                             - md3_button:
                                 id: btn_mode_home
+                                flex_grow: 1
                                 text: "Evening"
                                 icon: "mdi:home-outline"
                                 variant: tonal
@@ -1317,6 +1319,7 @@ lvgl:
                                         entity_id: scene.bedroom_evening
                             - md3_button:
                                 id: btn_mode_away
+                                flex_grow: 1
                                 text: "Ready to sleep"
                                 icon: "mdi:home-export-outline"
                                 variant: tonal
@@ -1327,6 +1330,7 @@ lvgl:
                                         entity_id: automation.house_ready_to_sleep
                             - md3_button:
                                 id: btn_bedside_sleep_time
+                                flex_grow: 1
                                 text: "Sleep time"
                                 icon: "mdi:weather-night"
                                 variant: tonal
@@ -1360,27 +1364,50 @@ lvgl:
                                 layout:
                                   type: flex
                                   flex_flow: row
+                                  flex_align_main: space_between
                                   flex_align_cross: center
                                   pad_column: 12
                                 widgets:
                                   - label:
                                       id: bedside_beam_state
-                                      text: "Bedroom Beam: --"
+                                      text: "Bedroom Beam"
                                       text_font: google_sans_16_bold
-                                  - md3_button:
-                                      text: "Power"
-                                      variant: tonal
-                                      on_click:
-                                        - homeassistant.action:
-                                            action: light.toggle
-                                            data:
-                                              entity_id: light.bedroom_strip
+                                  - md3_switch:
+                                      id: bedside_beam_switch
+                                      state:
+                                        checked: false
+                                        disabled: true
+                                      on_value:
+                                        - if:
+                                            condition:
+                                              lambda: |-
+                                                return lv_obj_has_state(id(bedside_beam_switch), LV_STATE_CHECKED) && id(bedside_beam_ha).state == "off";
+                                            then:
+                                              - homeassistant.action:
+                                                  action: light.turn_on
+                                                  data:
+                                                    entity_id: light.bedroom_strip
+                                        - if:
+                                            condition:
+                                              lambda: |-
+                                                return !lv_obj_has_state(id(bedside_beam_switch), LV_STATE_CHECKED) && id(bedside_beam_ha).state == "on";
+                                            then:
+                                              - homeassistant.action:
+                                                  action: light.turn_off
+                                                  data:
+                                                    entity_id: light.bedroom_strip
                                   - slider:
                                       id: bedside_brightness
-                                      width: 35%
+                                      width: 160
+                                      height: 12
+                                      flex_grow: 1
                                       min_value: 1
                                       max_value: 100
                                       value: 50
+                                      on_value:
+                                        - lvgl.label.update:
+                                            id: bedside_brightness_label
+                                            text: !lambda return std::to_string((int) x) + "%";
                                       on_release:
                                         - homeassistant.action:
                                             action: light.turn_on
@@ -1389,7 +1416,11 @@ lvgl:
                                             data_template:
                                               brightness_pct: "{{ level }}"
                                             variables:
-                                              level: !lambda return lv_slider_get_value(id(bedside_brightness));
+                                              level: !lambda return std::to_string(lv_slider_get_value(id(bedside_brightness)));
+                                  - label:
+                                      id: bedside_brightness_label
+                                      text: "--%"
+                                      text_font: google_sans_14
                             - obj:
                                 width: 100%
                                 height: SIZE_CONTENT
@@ -1399,6 +1430,7 @@ lvgl:
                                 layout:
                                   type: flex
                                   flex_flow: row_wrap
+                                  flex_align_main: space_evenly
                                   pad_column: 8
                                 widgets:
                                   - button:
@@ -1422,7 +1454,7 @@ lvgl:
                                       width: 44
                                       height: 44
                                       radius: 22
-                                      bg_color: 0xFFFFFF
+                                      bg_color: 0xFEFEFE
                                       bg_opa: COVER
                                       border_width: 1
                                       border_color: 0x68717C
@@ -1512,6 +1544,7 @@ lvgl:
                                 layout:
                                   type: flex
                                   flex_flow: row
+                                  flex_align_main: space_between
                                   flex_align_cross: center
                                   pad_column: 12
                                 widgets:
