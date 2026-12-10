@@ -649,6 +649,7 @@ lvgl:
                         - content
                         - content
                         - content
+                        - content
                       grid_cell_x_align: stretch
                       grid_cell_y_align: start
                       pad_row: 10
@@ -1344,7 +1345,7 @@ lvgl:
                           pad_all: 0
                           grid_cell_column_pos: 0
                           grid_cell_column_span: 6
-                          grid_cell_row_pos: 2
+                          grid_cell_row_pos: 8
                           layout:
                             type: flex
                             flex_flow: column
