@@ -1,6 +1,7 @@
 # Wake-word and Assist voice-assistant services for Tab5 HMI.
 
 substitutions:
+  bedside_wake_word_enabled: "false"
   stop_word_model_url: "https://github.com/kahrendt/microWakeWord/releases/download/stop/stop.json"
 
 script:
@@ -96,7 +97,11 @@ voice_assistant:
   volume_multiplier: 1
 
   on_client_connected:
-    - micro_wake_word.start:
+    - if:
+        condition:
+          lambda: return ${bedside_wake_word_enabled};
+        then:
+          - micro_wake_word.start:
   on_client_disconnected:
     - voice_assistant.stop:
     - micro_wake_word.stop:
