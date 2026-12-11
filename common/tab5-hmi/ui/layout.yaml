@@ -420,6 +420,7 @@ lvgl:
           widgets:
             - label:
                 id: status_time
+                hidden: true
                 text: "--:--"
                 text_font: google_sans_12_bold
                 text_color: ${ha_onsurfacevariant}
