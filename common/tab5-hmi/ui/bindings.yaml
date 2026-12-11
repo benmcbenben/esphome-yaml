@@ -118,6 +118,44 @@ sensor:
             args: [x]
 
 interval:
+  - interval: 500ms
+    then:
+      - lambda: |-
+          int selected = -1;
+          if (id(bedside_beam_ha).state == "on") {
+            float h, sat;
+            const auto &raw = id(bedside_beam_hs).state;
+            const char *p = raw.c_str();
+            while (*p && (*p == '[' || *p == '(' || *p == ' ')) ++p;
+            if (sscanf(p, "%f , %f", &h, &sat) == 2 && std::isfinite(h) && std::isfinite(sat)) {
+              selected = 6;
+              if (sat <= 5.0f) {
+                selected = 1;
+              } else {
+                const float hues[] = {32.7f, 0.0f, 0.0f, 120.0f, 240.0f, 270.8f};
+                const float sats[] = {64.7f, 0.0f, 100.0f, 100.0f, 100.0f, 76.5f};
+                for (int i = 0; i < 6; ++i) {
+                  if (i == 1) continue;
+                  float dh = fabsf(h - hues[i]);
+                  if (dh > 180.0f) dh = 360.0f - dh;
+                  if (dh <= 5.0f && fabsf(sat - sats[i]) <= 7.0f) {
+                    selected = i;
+                    break;
+                  }
+                }
+              }
+            }
+          }
+          static int previous = -2;
+          if (selected == previous) return;
+          lv_obj_t *presets[] = {id(bedside_preset_0), id(bedside_preset_1), id(bedside_preset_2), id(bedside_preset_3), id(bedside_preset_4), id(bedside_preset_5), id(bedside_preset_6)};
+          for (int i = 0; i < 7; ++i) {
+            lv_obj_set_style_outline_width(presets[i], i == selected ? 3 : 0, LV_PART_MAIN);
+            lv_obj_set_style_outline_pad(presets[i], -3, LV_PART_MAIN);
+            lv_obj_set_style_outline_color(presets[i], lv_color_hex(0xB9D9FF), LV_PART_MAIN);
+            lv_obj_set_style_outline_opa(presets[i], LV_OPA_COVER, LV_PART_MAIN);
+          }
+          previous = selected;
   - interval: 1s
     then:
       - lambda: |-
