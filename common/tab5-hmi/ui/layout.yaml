@@ -458,11 +458,6 @@ lvgl:
           title: "Bedroom"
           variant: small
 
-          actions:
-            - id: btn_assistant_mic
-              icon: "mdi:microphone"
-              on_click:
-                - lvgl.obj.update: {id: voice_overlay, hidden: false}
           trailing:
             - obj:
                 id: room_stats_row
@@ -548,23 +543,8 @@ lvgl:
                 - lvgl.obj.update: {id: room_stats_row, hidden: true}
                 - lvgl.md3_app_bar.update: {id: page_bar, title: "Bedroom"}
                 - script.execute: {id: restore_page_scroll, page: 0}
-            - id: nav_rooms
-              label: "Rooms"
-              icon: "mdi:view-dashboard-outline"
-              on_click:
-                - script.execute: save_page_scroll
-                - globals.set:
-                    id: ui_page
-                    value: "1"
-                - lvgl.obj.update: {id: home_page, hidden: true}
-                - lvgl.obj.update: {id: music_page, hidden: true}
-                - lvgl.obj.update: {id: settings_page, hidden: true}
-                - lvgl.obj.update: {id: dashboard_page, hidden: false}
-                - lvgl.obj.update: {id: room_stats_row, hidden: false}
-                - lvgl.md3_app_bar.update: {id: page_bar, title: "Living room"}
-                - script.execute: {id: restore_page_scroll, page: 1}
             - id: nav_music
-              label: "Music"
+              label: "Media"
               icon: "mdi:music-note"
               on_click:
                 - script.execute: save_page_scroll
@@ -578,24 +558,8 @@ lvgl:
                 - lvgl.obj.update: {id: room_stats_row, hidden: true}
                 - lvgl.md3_app_bar.update: {id: page_bar, title: "Now playing"}
                 - script.execute: {id: restore_page_scroll, page: 2}
-            - id: nav_climate
-              label: "Climate"
-              icon: "mdi:thermometer"
-              on_click:
-                - script.execute: save_page_scroll
-                - globals.set:
-                    id: ui_page
-                    value: "3"
-                - lvgl.obj.update: {id: home_page, hidden: true}
-                - lvgl.obj.update: {id: music_page, hidden: true}
-                - lvgl.obj.update: {id: settings_page, hidden: true}
-                - lvgl.obj.update: {id: dashboard_page, hidden: false}
-                - lvgl.obj.update: {id: room_stats_row, hidden: false}
-                - lvgl.md3_app_bar.update: {id: page_bar, title: "Living room"}
-                - script.execute: {id: restore_page_scroll, page: 3}
             - id: nav_system
-              label: "System"
-
+              label: "Settings"
               icon: "mdi:tune"
               on_click:
                 - script.execute: save_page_scroll
@@ -2368,6 +2332,12 @@ lvgl:
                     text: "M5Stack Tab5 · 720 × 1280 · Material 3"
                     text_font: google_sans_14
                     text_color: ${ha_onsurfacevariant}
+
+                - md3_button:
+                    id: btn_assistant_mic
+                    text: "Voice assistant"
+                    on_click:
+                      - lvgl.obj.update: {id: voice_overlay, hidden: false}
 
                 - md3_card:
                     id: card_screen
