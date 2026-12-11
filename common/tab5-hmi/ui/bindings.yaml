@@ -150,11 +150,15 @@ interval:
           if (selected == previous) return;
           lv_obj_t *presets[] = {id(bedside_preset_0), id(bedside_preset_1), id(bedside_preset_2), id(bedside_preset_3), id(bedside_preset_4), id(bedside_preset_5), id(bedside_preset_6)};
           for (int i = 0; i < 7; ++i) {
-            lv_obj_set_style_outline_width(presets[i], i == selected ? 3 : 0, LV_PART_MAIN);
+            lv_obj_set_style_outline_width(presets[i], i == selected && i != 6 ? 3 : 0, LV_PART_MAIN);
             lv_obj_set_style_outline_pad(presets[i], -3, LV_PART_MAIN);
             lv_obj_set_style_outline_color(presets[i], lv_color_hex(0xB9D9FF), LV_PART_MAIN);
             lv_obj_set_style_outline_opa(presets[i], LV_OPA_COVER, LV_PART_MAIN);
           }
+          if (selected == 6)
+            lv_obj_remove_flag(id(bedside_custom_ring), LV_OBJ_FLAG_HIDDEN);
+          else
+            lv_obj_add_flag(id(bedside_custom_ring), LV_OBJ_FLAG_HIDDEN);
           previous = selected;
   - interval: 1s
     then:
