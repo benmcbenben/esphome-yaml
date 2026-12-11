@@ -238,12 +238,7 @@ globals:
 script:
   - id: bedside_action_feedback
     mode: restart
-    parameters:
-      message: string
     then:
-      - lvgl.md3_app_bar.update:
-          id: page_bar
-          title: !lambda return message;
       - delay: 1500ms
       - if:
           condition:
@@ -1290,9 +1285,8 @@ lvgl:
                                 icon: "mdi:weather-night"
                                 variant: tonal
                                 on_click:
-                                  - script.execute:
-                                      id: bedside_action_feedback
-                                      message: "Bedtime requested"
+                                  - lvgl.md3_app_bar.update: {id: page_bar, title: "Bedtime requested"}
+                                  - script.execute: bedside_action_feedback
                                   - homeassistant.action:
                                       action: scene.turn_on
                                       data:
@@ -1304,9 +1298,8 @@ lvgl:
                                 icon: "mdi:home-outline"
                                 variant: tonal
                                 on_click:
-                                  - script.execute:
-                                      id: bedside_action_feedback
-                                      message: "Evening requested"
+                                  - lvgl.md3_app_bar.update: {id: page_bar, title: "Evening requested"}
+                                  - script.execute: bedside_action_feedback
                                   - homeassistant.action:
                                       action: scene.turn_on
                                       data:
@@ -1318,9 +1311,8 @@ lvgl:
                                 icon: "mdi:home-export-outline"
                                 variant: tonal
                                 on_click:
-                                  - script.execute:
-                                      id: bedside_action_feedback
-                                      message: "Ready to sleep requested"
+                                  - lvgl.md3_app_bar.update: {id: page_bar, title: "Ready to sleep requested"}
+                                  - script.execute: bedside_action_feedback
                                   - homeassistant.action:
                                       action: automation.trigger
                                       data:
@@ -1332,9 +1324,8 @@ lvgl:
                                 icon: "mdi:weather-night"
                                 variant: tonal
                                 on_click:
-                                  - script.execute:
-                                      id: bedside_action_feedback
-                                      message: "Sleep time requested"
+                                  - lvgl.md3_app_bar.update: {id: page_bar, title: "Sleep time requested"}
+                                  - script.execute: bedside_action_feedback
                                   - homeassistant.action:
                                       action: automation.trigger
                                       data:
