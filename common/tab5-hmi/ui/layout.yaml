@@ -459,6 +459,11 @@ lvgl:
           title: "Bedroom"
           variant: small
 
+          actions:
+            - id: btn_assistant_mic
+              icon: "mdi:microphone"
+              on_click:
+                - lvgl.obj.update: {id: voice_overlay, hidden: false}
           trailing:
             - obj:
                 id: room_stats_row
@@ -2333,12 +2338,6 @@ lvgl:
                     text: "M5Stack Tab5 · 720 × 1280 · Material 3"
                     text_font: google_sans_14
                     text_color: ${ha_onsurfacevariant}
-
-                - md3_button:
-                    id: btn_assistant_mic
-                    text: "Voice assistant"
-                    on_click:
-                      - lvgl.obj.update: {id: voice_overlay, hidden: false}
 
                 - md3_card:
                     id: card_screen
