@@ -1433,6 +1433,7 @@ lvgl:
                                   pad_column: 8
                                 widgets:
                                   - button:
+                                      id: bedside_preset_0
                                       width: 44
                                       height: 44
                                       radius: 22
@@ -1450,6 +1451,7 @@ lvgl:
                                             data_template:
                                               rgb_color: "{{ [255, 180, 90] }}"
                                   - button:
+                                      id: bedside_preset_1
                                       width: 44
                                       height: 44
                                       radius: 22
@@ -1467,6 +1469,7 @@ lvgl:
                                             data_template:
                                               rgb_color: "{{ [255, 255, 255] }}"
                                   - button:
+                                      id: bedside_preset_2
                                       width: 44
                                       height: 44
                                       radius: 22
@@ -1484,6 +1487,7 @@ lvgl:
                                             data_template:
                                               rgb_color: "{{ [255, 0, 0] }}"
                                   - button:
+                                      id: bedside_preset_3
                                       width: 44
                                       height: 44
                                       radius: 22
@@ -1501,6 +1505,7 @@ lvgl:
                                             data_template:
                                               rgb_color: "{{ [0, 255, 0] }}"
                                   - button:
+                                      id: bedside_preset_4
                                       width: 44
                                       height: 44
                                       radius: 22
@@ -1518,6 +1523,7 @@ lvgl:
                                             data_template:
                                               rgb_color: "{{ [0, 0, 255] }}"
                                   - button:
+                                      id: bedside_preset_5
                                       width: 44
                                       height: 44
                                       radius: 22
@@ -1535,6 +1541,7 @@ lvgl:
                                             data_template:
                                               rgb_color: "{{ [160, 60, 255] }}"
                                   - obj:
+                                      id: bedside_preset_6
                                       width: 44
                                       height: 44
                                       radius: 22
