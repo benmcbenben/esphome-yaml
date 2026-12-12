@@ -11,6 +11,10 @@ substitutions:
   saver_remote_wallpaper: "false"
 
 globals:
+  - id: backlight_diagnostic_active
+    type: bool
+    restore_value: false
+    initial_value: 'false'
   - id: backlight_user_percent
     type: float
     restore_value: false
@@ -285,6 +289,20 @@ touchscreen:
             id(saver_dismiss_request) = 1;
           }
 
+number:
+  - platform: template
+    name: "Diagnostic backlight PWM"
+    min_value: 0
+    max_value: 100
+    step: 1
+    optimistic: true
+    initial_value: 80
+    set_action:
+      - lambda: |-
+          id(backlight_diagnostic_active) = true;
+          id(backlight_pwm).set_level(x / 100.0f);
+          ESP_LOGI("bedside_screen", "Direct PWM diagnostic: %.0f%%", x);
+
 button:
   - platform: template
     name: "Toggle display"
@@ -325,6 +343,7 @@ script:
     mode: restart
     then:
       - lambda: |-
+          id(backlight_diagnostic_active) = false;
           if ((id(saver_active) || id(screen_off_active)) &&
               !id(va).is_running() && id(voice_phase) == 0) {
             if (id(ui_page) != 0)
@@ -690,6 +709,7 @@ interval:
             return;
           }
 
+          if (id(backlight_diagnostic_active)) return;
           const uint32_t idle =
               lv_display_get_inactive_time(lv_display_get_default()) / 1000;
 
