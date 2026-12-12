@@ -276,7 +276,50 @@ switch:
     name: "Sendspin unpaired access"
     restore_mode: RESTORE_DEFAULT_ON
 
+touchscreen:
+  - id: !extend touch
+    on_release:
+      - lambda: |-
+          if (id(saver_active) || id(screen_off_active)) {
+            ESP_LOGI("bedside_screen", "Touch release requested wake");
+            id(saver_dismiss_request) = 1;
+          }
+
+button:
+  - platform: template
+    name: "Toggle display"
+    icon: "mdi:monitor"
+    on_press:
+      - if:
+          condition:
+            lambda: return id(screen_off_active) || !id(backlight).remote_values.is_on();
+          then:
+            - script.execute: screen_wake
+          else:
+            - script.execute: screen_sleep
+
 script:
+  - id: screen_sleep
+    mode: restart
+    then:
+      - lambda: |-
+          if (id(va).is_running() || id(voice_phase) != 0)
+            return;
+          if (id(ui_page) != 0)
+            lv_obj_send_event(id(nav_home), LV_EVENT_CLICKED, nullptr);
+          lv_obj_set_hidden(id(bedside_colour_overlay), true);
+          lv_obj_set_hidden(id(pairing_overlay), true);
+          lv_obj_set_hidden(id(voice_overlay), true);
+          id(saver_dismiss_request) = 0;
+          id(saver_active) = true;
+          id(screen_off_active) = true;
+          lv_obj_move_foreground(id(saver_overlay));
+          lv_obj_set_hidden(id(saver_overlay), false);
+          lv_obj_set_hidden(id(saver_scrim), true);
+          lv_obj_set_hidden(id(saver_clock), true);
+          id(backlight)->turn_off().perform();
+          ESP_LOGI("bedside_screen", "Display switched off");
+
   - id: screen_wake
     mode: restart
     then:
@@ -305,6 +348,7 @@ script:
             id(backlight)->turn_on().set_brightness(percent / 100.0f).perform();
 
           lv_display_trigger_activity(lv_display_get_default());
+          ESP_LOGI("bedside_screen", "Display wake requested");
 
   - id: report_saver_error
     mode: restart
@@ -695,16 +739,12 @@ interval:
               id(backlight)->turn_on().set_brightness(percent / 100.0f).set_transition_length(250).perform();
           };
 
+          if (id(screen_off_active))
+            return;
+
           if (off_after != 0 && idle >= dim_after + off_after) {
             if (!id(screen_off_active)) {
-              id(saver_active) = true;
-              id(screen_off_active) = true;
-
-              lv_obj_move_foreground(id(saver_overlay));
-              lv_obj_set_hidden(id(saver_overlay), false);
-              lv_obj_set_hidden(id(saver_scrim), true);
-              lv_obj_set_hidden(id(saver_clock), true);
-              id(backlight)->turn_off().perform();
+              id(screen_sleep)->execute();
             }
             return;
           }
