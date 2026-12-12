@@ -340,15 +340,19 @@ script:
           lv_obj_set_hidden(id(saver_clock), false);
           lv_obj_set_hidden(id(saver_overlay), true);
 
-          const auto now = id(ha_time).now();
-          const float percent = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : id(backlight_user_percent);
-          if (percent < 1.0f)
-            id(backlight)->turn_off().perform();
-          else
-            id(backlight)->turn_on().set_brightness(percent / 100.0f).perform();
+          id(backlight)->turn_on().set_brightness(1.0f).set_transition_length(0).perform();
+          lv_obj_invalidate(lv_screen_active());
+          lv_obj_invalidate(lv_layer_top());
 
           lv_display_trigger_activity(lv_display_get_default());
-          ESP_LOGI("bedside_screen", "Display wake requested");
+          ESP_LOGI("bedside_screen", "Display wake requested: full brightness diagnostic");
+      - delay: 500ms
+      - lambda: |-
+          if (id(screen_off_active) || id(saver_active)) return;
+          const auto now = id(ha_time).now();
+          const float percent = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : id(backlight_user_percent);
+          id(backlight)->turn_on().set_brightness(percent / 100.0f).set_transition_length(0).perform();
+          ESP_LOGI("bedside_screen", "Wake brightness restored to %.0f%%", percent);
 
   - id: report_saver_error
     mode: restart
@@ -710,7 +714,7 @@ interval:
 
           if (id(saver_active) || id(screen_off_active)) {
             // Wake only after the overlay receives a release, not on initial touch.
-          } else {
+          } else if (!id(screen_wake)->is_running()) {
             const auto now = id(ha_time).now();
             const float target = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : id(backlight_user_percent);
             if (!id(backlight).remote_values.is_on() || fabsf(id(backlight).remote_values.get_brightness() * 100.0f - target) > 1.0f)
