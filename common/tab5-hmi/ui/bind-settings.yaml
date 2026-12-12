@@ -371,9 +371,9 @@ script:
       - delay: 300ms
       - lambda: |-
           if (id(screen_off_active) || id(saver_active)) return;
-          id(backlight_pwm).set_level(1.0f);
-          ESP_LOGI("bedside_screen", "Direct PWM wake pulse");
-      - delay: 150ms
+          id(backlight_pwm).set_level(0.10f);
+          ESP_LOGI("bedside_screen", "Direct PWM wake pulse: 10 percent duty");
+      - delay: 50ms
       - lambda: |-
           if (id(screen_off_active) || id(saver_active)) return;
           const auto now = id(ha_time).now();
