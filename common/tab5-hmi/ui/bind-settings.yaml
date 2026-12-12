@@ -736,12 +736,12 @@ interval:
           const bool night = clock.is_valid() && (clock.hour * 60 + clock.minute >= 1290 || clock.hour < 4);
           const int dim_index = id(saver_timeout_index);
           const int off_index = id(screen_off_timeout_index);
-          const uint32_t dim_after = night ? 0 :
+          const uint32_t dim_after = night ? 5 :
               (dim_index >= 0 && dim_index < static_cast<int>(sizeof(DIM_TIMEOUTS) /
                                                                sizeof(DIM_TIMEOUTS[0])))
                   ? DIM_TIMEOUTS[dim_index]
                   : 300;
-          const uint32_t off_after = night ? 5 :
+          const uint32_t off_after = night ? 60 :
               (off_index >= 0 && off_index < static_cast<int>(sizeof(OFF_TIMEOUTS) /
                                                                sizeof(OFF_TIMEOUTS[0])))
                   ? OFF_TIMEOUTS[off_index]
@@ -799,7 +799,7 @@ interval:
               lv_obj_set_hidden(id(saver_overlay), false);
               lv_obj_set_hidden(id(saver_scrim), false);
               lv_obj_set_hidden(id(saver_clock), false);
-              apply_light(id(saver_brightness));
+              apply_light(night ? 1.0f : id(saver_brightness));
             }
             return;
           }
