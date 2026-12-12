@@ -368,6 +368,18 @@ script:
           lv_obj_invalidate(lv_layer_top());
           lv_display_trigger_activity(lv_display_get_default());
           ESP_LOGI("bedside_screen", "Display wake requested at %.0f%%", percent);
+      - delay: 300ms
+      - lambda: |-
+          if (id(screen_off_active) || id(saver_active)) return;
+          id(backlight_pwm).set_level(1.0f);
+          ESP_LOGI("bedside_screen", "Direct PWM wake pulse");
+      - delay: 150ms
+      - lambda: |-
+          if (id(screen_off_active) || id(saver_active)) return;
+          const auto now = id(ha_time).now();
+          const float percent = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : id(backlight_user_percent);
+          id(backlight_pwm).set_level(powf(percent / 100.0f, 2.8f));
+          ESP_LOGI("bedside_screen", "Direct PWM restored to scheduled brightness");
 
   - id: report_saver_error
     mode: restart
