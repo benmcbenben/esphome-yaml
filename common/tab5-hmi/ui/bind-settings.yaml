@@ -281,6 +281,14 @@ script:
     mode: restart
     then:
       - lambda: |-
+          if ((id(saver_active) || id(screen_off_active)) &&
+              !id(va).is_running() && id(voice_phase) == 0) {
+            if (id(ui_page) != 0)
+              lv_obj_send_event(id(nav_home), LV_EVENT_CLICKED, nullptr);
+            lv_obj_set_hidden(id(bedside_colour_overlay), true);
+            lv_obj_set_hidden(id(pairing_overlay), true);
+            lv_obj_set_hidden(id(voice_overlay), true);
+          }
           id(saver_dismiss_request) = 0;
           id(saver_active) = false;
           id(screen_off_active) = false;
@@ -663,6 +671,21 @@ interval:
             const float target = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : id(backlight_user_percent);
             if (!id(backlight).remote_values.is_on() || fabsf(id(backlight).remote_values.get_brightness() * 100.0f - target) > 1.0f)
               id(backlight)->turn_on().set_brightness(target / 100.0f).set_transition_length(250).perform();
+          }
+
+          // Return home without resetting the display inactivity timer.
+          const bool entering_saver =
+              (dim_after != 0 && idle >= dim_after) ||
+              (off_after != 0 && idle >= dim_after + off_after);
+          if (!id(saver_active) && !id(screen_off_active) &&
+              (idle >= 30 || entering_saver)) {
+            if (id(ui_page) != 0)
+              lv_obj_send_event(id(nav_home), LV_EVENT_CLICKED, nullptr);
+            if (entering_saver) {
+              lv_obj_set_hidden(id(bedside_colour_overlay), true);
+              lv_obj_set_hidden(id(pairing_overlay), true);
+              lv_obj_set_hidden(id(voice_overlay), true);
+            }
           }
 
           auto apply_light = [](float percent) {
