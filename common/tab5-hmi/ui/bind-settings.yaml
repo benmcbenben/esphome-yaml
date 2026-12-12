@@ -317,8 +317,9 @@ script:
           lv_obj_set_hidden(id(saver_overlay), false);
           lv_obj_set_hidden(id(saver_scrim), true);
           lv_obj_set_hidden(id(saver_clock), true);
-          id(backlight)->turn_off().perform();
-          ESP_LOGI("bedside_screen", "Display switched off");
+          lv_obj_set_style_bg_opa(id(saver_overlay), LV_OPA_COVER, LV_PART_MAIN);
+          id(backlight)->turn_on().set_brightness(0.01f).set_transition_length(0).perform();
+          ESP_LOGI("bedside_screen", "Display blanked at 1 percent");
 
   - id: screen_wake
     mode: restart
@@ -339,20 +340,15 @@ script:
           lv_obj_set_hidden(id(saver_scrim), false);
           lv_obj_set_hidden(id(saver_clock), false);
           lv_obj_set_hidden(id(saver_overlay), true);
+          lv_obj_set_style_bg_opa(id(saver_overlay), LV_OPA_COVER, LV_PART_MAIN);
 
-          id(backlight)->turn_on().set_brightness(1.0f).set_transition_length(0).perform();
-          lv_obj_invalidate(lv_screen_active());
-          lv_obj_invalidate(lv_layer_top());
-
-          lv_display_trigger_activity(lv_display_get_default());
-          ESP_LOGI("bedside_screen", "Display wake requested: full brightness diagnostic");
-      - delay: 500ms
-      - lambda: |-
-          if (id(screen_off_active) || id(saver_active)) return;
           const auto now = id(ha_time).now();
           const float percent = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : id(backlight_user_percent);
           id(backlight)->turn_on().set_brightness(percent / 100.0f).set_transition_length(0).perform();
-          ESP_LOGI("bedside_screen", "Wake brightness restored to %.0f%%", percent);
+          lv_obj_invalidate(lv_screen_active());
+          lv_obj_invalidate(lv_layer_top());
+          lv_display_trigger_activity(lv_display_get_default());
+          ESP_LOGI("bedside_screen", "Display wake requested at %.0f%%", percent);
 
   - id: report_saver_error
     mode: restart
