@@ -383,7 +383,7 @@ script:
           if (id(screen_off_active) || id(saver_active)) return;
           const auto now = id(ha_time).now();
           const float percent = now.is_valid() && (now.hour * 60 + now.minute >= 1290 || now.hour < 4) ? 5.0f : 80.0f;
-          id(backlight_pwm).set_level(powf(percent / 100.0f, 2.8f));
+          id(backlight_pwm).set_level(std::max(0.002f, powf(percent / 100.0f, 2.8f)));
           ESP_LOGI("bedside_screen", "Direct PWM restored to scheduled brightness");
 
   - id: report_saver_error
@@ -679,7 +679,7 @@ interval:
               id(brightness_request) < 0.0f &&
               id(backlight).remote_values.is_on()) {
             const int percent = clamp(
-                static_cast<int>(lroundf(id(backlight).remote_values.get_brightness() * 100.0f)), 10,
+                static_cast<int>(lroundf(id(backlight).remote_values.get_brightness() * 100.0f)), 5,
                 100);
             if (lv_slider_get_value(id(slider_brightness)) != percent) {
               id(brightness_request) = -1.0f;
@@ -754,7 +754,10 @@ interval:
             const float scheduled = now.is_valid() && (now.hour * 60 + now.minute >= 1290 || now.hour < 4) ? 5.0f : 80.0f;
             const float target = id(bedside_manual_brightness) >= 0 ? id(bedside_manual_brightness) : scheduled;
             if (!id(backlight).remote_values.is_on() || fabsf(id(backlight).remote_values.get_brightness() * 100.0f - target) > 1.0f)
-              id(backlight)->turn_on().set_brightness(target / 100.0f).set_transition_length(250).perform();
+              {
+                id(backlight)->turn_on().set_brightness(target / 100.0f).set_transition_length(0).perform();
+                id(backlight_pwm).set_level(std::max(0.002f, powf(target / 100.0f, 2.8f)));
+              }
           }
 
           // Return home without resetting the display inactivity timer.
@@ -800,6 +803,7 @@ interval:
               lv_obj_set_hidden(id(saver_scrim), false);
               lv_obj_set_hidden(id(saver_clock), false);
               apply_light(night ? 1.0f : id(saver_brightness));
+              if (night) id(backlight_pwm).set_level(0.002f);
             }
             return;
           }
