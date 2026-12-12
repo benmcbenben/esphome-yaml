@@ -667,6 +667,30 @@ lvgl:
                           place(id(card_time), 0, 6, 0);
                           place(id(quick_actions_row), 0, 6, 1);
                           place(id(bedside_controls), 0, 6, 2);
+                          // Keep four equal buttons in landscape, two equal columns in portrait.
+                          static const int32_t action_cols_wide[] = {
+                              LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1),
+                              LV_GRID_TEMPLATE_LAST};
+                          static const int32_t action_cols_tall[] = {
+                              LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_TEMPLATE_LAST};
+                          static const int32_t action_rows_wide[] = {
+                              LV_GRID_CONTENT, LV_GRID_TEMPLATE_LAST};
+                          static const int32_t action_rows_tall[] = {
+                              LV_GRID_CONTENT, LV_GRID_CONTENT, LV_GRID_TEMPLATE_LAST};
+                          auto *actions = id(quick_actions_row);
+                          lv_obj_set_layout(actions, LV_LAYOUT_GRID);
+                          lv_obj_set_style_grid_column_dsc_array(
+                              actions, wide ? action_cols_wide : action_cols_tall, LV_PART_MAIN);
+                          lv_obj_set_style_grid_row_dsc_array(
+                              actions, wide ? action_rows_wide : action_rows_tall, LV_PART_MAIN);
+                          lv_obj_set_style_pad_row(actions, 8, LV_PART_MAIN);
+                          lv_obj_t *buttons[] = {id(btn_mode_sleep), id(btn_mode_home),
+                              id(btn_mode_away), id(btn_bedside_sleep_time)};
+                          const int columns = wide ? 4 : 2;
+                          for (int i = 0; i < 4; ++i)
+                            lv_obj_set_grid_cell(buttons[i], LV_GRID_ALIGN_STRETCH,
+                                i % columns, 1, LV_GRID_ALIGN_CENTER, i / columns, 1);
+
                           lv_obj_t *demo[] = {id(card_now_playing), id(card_assistant), id(card_weather), id(card_calendar), id(fav_living_light), id(fav_air_conditioner), id(fav_floor_lamp), id(fav_spotlights), id(favorites_header), id(quick_actions_label)};
                           for (auto *tile : demo) lv_obj_add_flag(tile, LV_OBJ_FLAG_HIDDEN);
                           lv_obj_update_layout(id(home_grid));
