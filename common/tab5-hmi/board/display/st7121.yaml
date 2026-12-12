@@ -1,5 +1,14 @@
 # Tab5 V2 ST7121 TDDI panel and touch controller.
 
+# Allow the I2C GPIO expander to settle before the panel reset on warm boot.
+esphome:
+  on_boot:
+    - priority: 700
+      then:
+        - lambda: |-
+            ESP_LOGI("tab5_panel", "Waiting for LCD reset expander to settle");
+            delay(1000);
+
 display:
   - platform: mipi_dsi
     id: main_display
