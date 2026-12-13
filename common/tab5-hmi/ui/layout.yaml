@@ -2233,7 +2233,7 @@ lvgl:
                                 shape: pill
                                 size: m
                                 width: 100%
-                                min_value: 5
+                                min_value: 10
                                 max_value: 100
                                 value: 70
                                 active_color: primary
@@ -2853,6 +2853,32 @@ lvgl:
                                 text: "—"
                                 text_font: google_sans_14
                                 text_color: ${ha_onsurface}
+                      - obj:
+                          width: 100%
+                          height: SIZE_CONTENT
+                          bg_opa: 0
+                          border_width: 0
+                          pad_all: 0
+                          layout:
+                            type: flex
+                            flex_flow: row
+                            flex_align_main: space_between
+                            flex_align_cross: center
+                          widgets:
+                            - label:
+                                text: "Quick charge"
+                                text_font: google_sans_16
+                            - md3_switch:
+                                id: bedside_quick_charge_switch
+                                state:
+                                  checked: false
+                                on_value:
+                                  - lambda: |-
+                                      const bool requested = lv_obj_has_state(id(bedside_quick_charge_switch), LV_STATE_CHECKED);
+                                      if (requested && id(battery_level).state < 100.0f && !id(quick_charge).state)
+                                        id(quick_charge).turn_on();
+                                      else if (!requested && id(quick_charge).state)
+                                        id(quick_charge).turn_off();
                       - obj:
                           id: about_row_uptime
                           width: 100%
