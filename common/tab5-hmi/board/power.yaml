@@ -86,3 +86,19 @@ button:
   - platform: restart
     id: restart_device
     name: "Restart"
+
+# Automatic charge cycle; manual off remains effective until the next low crossing.
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          const float level = id(battery_level).state;
+          if (!std::isfinite(level)) return;
+          static bool was_low = false;
+          const bool low = level < 20.0f;
+          if (level >= 100.0f) {
+            if (id(quick_charge).state) id(quick_charge).turn_off();
+          } else if (low && !was_low && !id(quick_charge).state) {
+            id(quick_charge).turn_on();
+          }
+          was_low = low;
