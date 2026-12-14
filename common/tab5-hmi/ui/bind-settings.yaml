@@ -368,7 +368,7 @@ script:
           lv_obj_set_style_bg_opa(id(saver_overlay), LV_OPA_COVER, LV_PART_MAIN);
 
           const auto now = id(ha_time).now();
-          const float percent = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : 80.0f;
+          const float percent = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 5.0f : 80.0f;
           id(backlight)->turn_on().set_brightness(percent / 100.0f).set_transition_length(0).perform();
           lv_obj_invalidate(lv_screen_active());
           lv_obj_invalidate(lv_layer_top());
@@ -383,7 +383,7 @@ script:
       - lambda: |-
           if (id(screen_off_active) || id(saver_active)) return;
           const auto now = id(ha_time).now();
-          const float percent = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : 80.0f;
+          const float percent = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 5.0f : 80.0f;
           id(backlight_pwm).set_level(powf(percent / 100.0f, 2.8f));
           ESP_LOGI("bedside_screen", "Direct PWM restored to scheduled brightness");
 
@@ -753,7 +753,7 @@ interval:
             // Wake only after the overlay receives a release, not on initial touch.
           } else if (!id(screen_wake)->is_running() && !id(backlight_diagnostic_active)) {
             const auto now = id(ha_time).now();
-            const float scheduled = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : 80.0f;
+            const float scheduled = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 5.0f : 80.0f;
             const float target = id(bedside_manual_brightness) >= 0 ? id(bedside_manual_brightness) : scheduled;
             if (!id(backlight).remote_values.is_on() || fabsf(id(backlight).remote_values.get_brightness() * 100.0f - target) > 1.0f)
               id(backlight)->turn_on().set_brightness(target / 100.0f).set_transition_length(250).perform();
@@ -803,7 +803,7 @@ interval:
               lv_obj_set_hidden(id(saver_overlay), false);
               lv_obj_set_hidden(id(saver_scrim), false);
               lv_obj_set_hidden(id(saver_clock), false);
-              apply_light(id(saver_brightness));
+              apply_light(night ? 5.0f : id(saver_brightness));
             }
             return;
           }
