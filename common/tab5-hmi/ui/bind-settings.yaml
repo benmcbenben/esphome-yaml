@@ -799,7 +799,7 @@ interval:
               lv_obj_set_hidden(id(saver_overlay), false);
               lv_obj_set_hidden(id(saver_scrim), false);
               lv_obj_set_hidden(id(saver_clock), false);
-              apply_light(id(saver_brightness));
+              apply_light(night ? 5.0f : id(saver_brightness));
             }
             return;
           }
