@@ -332,6 +332,7 @@ script:
           lv_obj_set_hidden(id(bedside_colour_overlay), true);
           lv_obj_set_hidden(id(pairing_overlay), true);
           lv_obj_set_hidden(id(voice_overlay), true);
+          id(backlight_diagnostic_active) = false;
           id(saver_dismiss_request) = 0;
           id(saver_active) = true;
           id(screen_off_active) = true;
@@ -727,7 +728,7 @@ interval:
             return;
           }
 
-          if (id(backlight_diagnostic_active)) return;
+          // Diagnostic PWM may override brightness, but must not disable idle timeouts.
           const uint32_t idle =
               lv_display_get_inactive_time(lv_display_get_default()) / 1000;
 
@@ -748,7 +749,7 @@ interval:
 
           if (id(saver_active) || id(screen_off_active)) {
             // Wake only after the overlay receives a release, not on initial touch.
-          } else if (!id(screen_wake)->is_running()) {
+          } else if (!id(screen_wake)->is_running() && !id(backlight_diagnostic_active)) {
             const auto now = id(ha_time).now();
             const float scheduled = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : 80.0f;
             const float target = id(bedside_manual_brightness) >= 0 ? id(bedside_manual_brightness) : scheduled;
@@ -790,7 +791,9 @@ interval:
 
           if (dim_after != 0 && idle >= dim_after) {
             if (!id(saver_active)) {
+              id(backlight_diagnostic_active) = false;
               id(saver_active) = true;
+              ESP_LOGI("bedside_screen", "Clock timeout reached after %u seconds", static_cast<unsigned>(idle));
               id(bedside_manual_brightness) = -1;
               id(screen_off_active) = false;
 
