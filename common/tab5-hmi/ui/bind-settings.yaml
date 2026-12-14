@@ -367,7 +367,7 @@ script:
           lv_obj_set_style_bg_opa(id(saver_overlay), LV_OPA_COVER, LV_PART_MAIN);
 
           const auto now = id(ha_time).now();
-          const float percent = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : 80.0f;
+          const float percent = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 5.0f : 80.0f;
           id(backlight)->turn_on().set_brightness(percent / 100.0f).set_transition_length(0).perform();
           lv_obj_invalidate(lv_screen_active());
           lv_obj_invalidate(lv_layer_top());
@@ -382,7 +382,7 @@ script:
       - lambda: |-
           if (id(screen_off_active) || id(saver_active)) return;
           const auto now = id(ha_time).now();
-          const float percent = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : 80.0f;
+          const float percent = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 5.0f : 80.0f;
           id(backlight_pwm).set_level(powf(percent / 100.0f, 2.8f));
           ESP_LOGI("bedside_screen", "Direct PWM restored to scheduled brightness");
 
@@ -679,7 +679,7 @@ interval:
               id(brightness_request) < 0.0f &&
               id(backlight).remote_values.is_on()) {
             const int percent = clamp(
-                static_cast<int>(lroundf(id(backlight).remote_values.get_brightness() * 100.0f)), 10,
+                static_cast<int>(lroundf(id(backlight).remote_values.get_brightness() * 100.0f)), 5,
                 100);
             if (lv_slider_get_value(id(slider_brightness)) != percent) {
               id(brightness_request) = -1.0f;
@@ -734,12 +734,14 @@ interval:
           static const uint32_t OFF_TIMEOUTS[] = {0, 60, 300, 600, 1800, 3600};
           const int dim_index = id(saver_timeout_index);
           const int off_index = id(screen_off_timeout_index);
-          const uint32_t dim_after =
+          const auto clock = id(ha_time).now();
+          const bool night = clock.is_valid() && (clock.hour >= 21 || clock.hour < 7);
+          const uint32_t dim_after = night ? 10 :
               (dim_index >= 0 && dim_index < static_cast<int>(sizeof(DIM_TIMEOUTS) /
                                                                sizeof(DIM_TIMEOUTS[0])))
                   ? DIM_TIMEOUTS[dim_index]
                   : 300;
-          const uint32_t off_after =
+          const uint32_t off_after = night ? 30 :
               (off_index >= 0 && off_index < static_cast<int>(sizeof(OFF_TIMEOUTS) /
                                                                sizeof(OFF_TIMEOUTS[0])))
                   ? OFF_TIMEOUTS[off_index]
@@ -749,7 +751,7 @@ interval:
             // Wake only after the overlay receives a release, not on initial touch.
           } else if (!id(screen_wake)->is_running()) {
             const auto now = id(ha_time).now();
-            const float scheduled = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 10.0f : 80.0f;
+            const float scheduled = now.is_valid() && (now.hour >= 21 || now.hour < 7) ? 5.0f : 80.0f;
             const float target = id(bedside_manual_brightness) >= 0 ? id(bedside_manual_brightness) : scheduled;
             if (!id(backlight).remote_values.is_on() || fabsf(id(backlight).remote_values.get_brightness() * 100.0f - target) > 1.0f)
               id(backlight)->turn_on().set_brightness(target / 100.0f).set_transition_length(250).perform();
