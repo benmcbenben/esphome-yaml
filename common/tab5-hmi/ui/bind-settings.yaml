@@ -27,7 +27,7 @@ globals:
   - id: saver_brightness
     type: float
     restore_value: false
-    initial_value: "8"
+    initial_value: "10"
   - id: saver_active
     type: bool
     restore_value: false
@@ -376,9 +376,9 @@ script:
       - delay: 300ms
       - lambda: |-
           if (id(screen_off_active) || id(saver_active)) return;
-          id(backlight_pwm).set_level(0.10f);
-          ESP_LOGI("bedside_screen", "Direct PWM wake pulse: 10 percent duty");
-      - delay: 50ms
+          id(backlight_pwm).set_level(1.0f);
+          ESP_LOGI("bedside_screen", "Direct PWM wake pulse");
+      - delay: 150ms
       - lambda: |-
           if (id(screen_off_active) || id(saver_active)) return;
           const auto now = id(ha_time).now();
@@ -574,6 +574,7 @@ interval:
                 lv_obj_set_hidden(id(saver_overlay), true);
                 lv_display_trigger_activity(lv_display_get_default());
                 id(ui_sync_ready) = true;
+                id(screen_wake)->execute();
 
       - if:
           condition:
@@ -734,14 +735,12 @@ interval:
           static const uint32_t OFF_TIMEOUTS[] = {0, 60, 300, 600, 1800, 3600};
           const int dim_index = id(saver_timeout_index);
           const int off_index = id(screen_off_timeout_index);
-          const auto clock = id(ha_time).now();
-          const bool night = clock.is_valid() && (clock.hour >= 21 || clock.hour < 7);
-          const uint32_t dim_after = night ? 10 :
+          const uint32_t dim_after =
               (dim_index >= 0 && dim_index < static_cast<int>(sizeof(DIM_TIMEOUTS) /
                                                                sizeof(DIM_TIMEOUTS[0])))
                   ? DIM_TIMEOUTS[dim_index]
                   : 300;
-          const uint32_t off_after = night ? 30 :
+          const uint32_t off_after =
               (off_index >= 0 && off_index < static_cast<int>(sizeof(OFF_TIMEOUTS) /
                                                                sizeof(OFF_TIMEOUTS[0])))
                   ? OFF_TIMEOUTS[off_index]
